@@ -5,67 +5,148 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#131119">
   <title>神秘空间</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0d0d0d;
-      --surface: #1a1a2e;
-      --surface2: #16213e;
-      --accent: #e94560;
-      --accent2: #0f3460;
-      --text: #eaeaea;
-      --text2: #aaa;
-      --border: #2a2a4a;
-      --radius: 12px;
+      color-scheme: dark;
+      background: #101017;
+      --surface: #241d2a;
+      --surface2: #17131d;
+      --accent: var(--copper);
+      --accent-ink: #231821;
+      --text: #eee0e2;
+      --text2: #c2afb9;
+      --border: #52404e;
+      --radius: 16px;
+      --home-width: 940px;
+      --home-edge: clamp(12px, 3vw, 28px);
+      --night: #101017;
+      --ivory: #fff3e4;
+      --copper: #e6b48a;
+      --warm-line: #725442;
+      --display-font: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'Noto Serif CJK SC', SimSun, Georgia, serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --viewport-height: 100vh;
+      --viewport-top: 0px;
+      --nav-bottom: calc(71px + var(--safe-top));
     }
 
+    @supports (height: 100dvh) {
+      :root { --viewport-height: 100dvh; }
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(ellipse at 50% 9%, #28202b 0%, var(--night) 58%) no-repeat var(--night);
       color: var(--text);
       min-height: 100vh;
-      min-height: -webkit-fill-available;
+      min-height: 100dvh;
       -webkit-text-size-adjust: 100%;
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: var(--safe-bottom);
     }
 
     /* ─── NAV ─────────────────────────────── */
     nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      padding-left: max(20px, env(safe-area-inset-left));
-      padding-right: max(20px, env(safe-area-inset-right));
-      padding-top: env(safe-area-inset-top);
-      height: calc(56px + env(safe-area-inset-top));
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      padding-left: max(var(--home-edge), var(--safe-left));
+      padding-right: max(var(--home-edge), var(--safe-right));
+      padding-top: var(--safe-top);
+      background: rgba(19, 17, 25, .94);
+      border-bottom: 1px solid #322a37;
       position: sticky;
       top: 0;
       z-index: 100;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
-    .nav-logo { font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
-    .nav-links { display: flex; gap: 12px; }
+    .nav-inner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: var(--home-width);
+      min-height: 70px;
+      margin-inline: auto;
+    }
+    .nav-logo {
+      font-family: var(--display-font);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ivory);
+      letter-spacing: .09em;
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .nav-btn {
-      padding: 8px 16px;
-      min-height: 36px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
+      padding: 8px 14px;
+      min-height: 44px;
+      flex: 0 0 auto;
+      border-radius: 9px;
+      border: 1px solid transparent;
       background: transparent;
-      color: var(--text);
+      color: #ded3da;
       cursor: pointer;
-      font-size: 14px;
+      font-size: .875rem;
       font-family: inherit;
-      transition: all .2s;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color .2s, border-color .2s, color .2s;
       -webkit-tap-highlight-color: transparent;
     }
-    .nav-btn:hover, .nav-btn.active { background: var(--accent); border-color: var(--accent); }
+    #navLangBtn { color: var(--copper); border-color: #4d3b42; }
+    #navBell { width: 44px; padding: 0; font-size: 1.125rem; line-height: 1; }
+    .nav-btn:hover, .nav-btn.active, #navLangBtn:hover { background: #322733; border-color: #66505d; color: var(--ivory); }
     .nav-btn:active { opacity: 0.7; }
+    .nav-bell-indicator { position: relative; display: inline-flex; }
+    #notifDropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      width: min(360px, 100%);
+      max-height: min(460px, max(0px, calc(var(--viewport-height) + var(--viewport-top) - var(--nav-bottom) - var(--safe-bottom) - 20px)));
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--warm-line);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 48px #09070ccc;
+    }
+    #notifBadge {
+      position: absolute;
+      inset: 2px 2px auto auto;
+      min-width: 18px;
+      padding: 0 4px;
+      border-radius: 12px;
+      background: var(--copper);
+      color: var(--accent-ink);
+      font-size: .6875rem;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      pointer-events: none;
+    }
+    #notifTitle {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font: 700 1.25rem/1.25 var(--display-font);
+      color: var(--ivory);
+    }
+    #notifList {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .nav-btn:focus-visible, .mystery-toggle:focus-visible, .btn:focus-visible,
+    .btn-follow:focus-visible, .auth-tab:focus-visible, #notifList:focus-visible {
+      outline: 2px solid var(--copper);
+      outline-offset: 2px;
+    }
     .nav-avatar {
       width: 36px; height: 36px;
       border-radius: 50%;
@@ -76,33 +157,48 @@
 
     /* ─── PAGES ───────────────────────────── */
     .page {
-      display: none; max-width: 680px; margin: 0 auto;
-      padding: 24px 16px;
-      padding-left: max(16px, env(safe-area-inset-left));
-      padding-right: max(16px, env(safe-area-inset-right));
+      display: none;
+      max-width: calc(var(--home-width) + 2 * var(--home-edge));
+      margin-inline: auto;
+      padding: clamp(24px, 5vw, 56px) max(var(--home-edge), var(--safe-right)) 36px
+        max(var(--home-edge), var(--safe-left));
+      overflow-wrap: anywhere;
     }
     .page.active { display: block; }
 
     /* ─── CARD ────────────────────────────── */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      min-width: 0;
+      background: linear-gradient(138deg, var(--surface), #1b1621);
+      border: 1px solid var(--warm-line);
       border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 20px;
+      padding: clamp(16px, 3vw, 28px);
+      box-shadow: 0 14px 36px #09070c66;
     }
+    .section-title, .profile-name, #chatTitle {
+      color: var(--ivory);
+      font-family: var(--display-font);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .section-title { margin-bottom: 14px; font-size: clamp(1.25rem, 3vw, 1.55rem); }
+    .section-description { margin: -6px 0 16px; color: var(--text2); line-height: 1.6; }
+    .auth-card { max-width: 420px; margin-inline: auto; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .form-actions .btn { flex: 1 1 100px; }
 
     /* ─── AUTH PAGE ───────────────────────── */
-    .auth-tabs { display: flex; gap: 0; margin-bottom: 24px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .auth-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--border); }
     .auth-tab {
-      flex: 1; padding: 12px; text-align: center; cursor: pointer;
-      background: transparent; border: none; color: var(--text2); font-size: 15px; transition: all .2s;
+      flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 4px; text-align: center; cursor: pointer;
+      background: transparent; border: 0; border-radius: 8px; color: var(--text2);
+      font: 600 .875rem/1.3 system-ui, sans-serif; overflow-wrap: anywhere;
     }
-    .auth-tab.active { background: var(--accent); color: #fff; font-weight: 600; }
+    .auth-tab.active { background: #3e2e39; color: var(--ivory); }
 
     .form-group { margin-bottom: 16px; }
     .form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text2); }
-    .form-group input, .form-group textarea, .form-group select {
+    .form-group input, .form-group textarea, .form-group select, #chatInput, .mystery-editor {
       width: 100%;
       padding: 12px 14px;
       background: var(--surface2);
@@ -116,91 +212,184 @@
       -webkit-appearance: none;
       appearance: none;
     }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+    .form-group :is(input, textarea, select):focus, #chatInput:focus, .mystery-editor:focus {
+      border-color: var(--copper);
+      box-shadow: 0 0 0 1px var(--copper);
+    }
     .form-group textarea { resize: vertical; min-height: 80px; }
 
     /* ─── BUTTONS ─────────────────────────── */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 20px; border-radius: 10px; border: none; cursor: pointer;
-      font-size: 15px; font-weight: 600; transition: all .2s; width: 100%;
-      min-height: 44px; /* Apple HIG 最小触摸目标 */
+      padding: 10px 18px; border-radius: 9px; border: 1px solid transparent; cursor: pointer;
+      font-size: .9375rem; font-weight: 700; line-height: 1.25; width: 100%;
+      min-height: 44px;
       font-family: inherit;
       -webkit-tap-highlight-color: transparent;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary { background: var(--copper); color: var(--accent-ink); border-color: var(--copper); }
+    .btn-primary:hover:not(:disabled) { background: #f4c9a3; }
     .btn-primary:active { opacity: .75; transform: scale(.98); }
-    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary { background: #251d28; color: var(--ivory); border-color: var(--warm-line); }
+    .btn-secondary:hover:not(:disabled) { background: #3e2e39; }
     .btn-secondary:active { opacity: .75; }
-    .btn-sm { width: auto; padding: 8px 16px; font-size: 13px; min-height: 36px; }
+    .btn-sm { width: auto; max-width: 100%; padding: 8px 12px; font-size: .875rem; }
+    .btn-danger { color: #ffb3bc; }
     .btn:disabled { opacity: .5; cursor: not-allowed; }
 
     /* ─── ERROR / SUCCESS ─────────────────── */
     .alert {
       padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px;
     }
-    .alert-error { background: rgba(233,69,96,.15); border: 1px solid var(--accent); color: #ff6b87; }
+    .alert-error { background: #3d202b; border: 1px solid #81515e; color: #ffb3bc; }
     .alert-success { background: rgba(46,213,115,.15); border: 1px solid #2ed573; color: #2ed573; }
 
     /* ─── MYSTERIOUS COPY ─────────────────── */
+    #pageHome {
+      padding-block: clamp(28px, 8vh, 90px) 40px;
+    }
     .mystery-banner {
-      background: linear-gradient(135deg, var(--accent2), #1a1a4e);
-      border: 1px solid #3a3a7a;
-      border-radius: var(--radius);
-      padding: 32px 24px;
-      text-align: center;
-      margin-bottom: 24px;
       position: relative;
+      isolation: isolate;
       overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      min-height: clamp(380px, 48vw, 488px);
+      padding: clamp(26px, 6vw, 70px);
+      background: radial-gradient(ellipse at 77% 39%, #46303c 0%, transparent 54%),
+        linear-gradient(140deg, #241d2a, #16121c 74%);
+      border: 1px solid var(--warm-line);
+      border-radius: 22px;
+      box-shadow: 0 26px 70px #09070c80, inset 0 1px #e6b48a26;
+      animation: mystery-enter .65s cubic-bezier(.2, .7, .3, 1) both;
     }
     .mystery-banner::before {
       content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(circle at 70% 30%, rgba(233,69,96,.1) 0%, transparent 60%);
+      position: absolute;
+      inset: 9px;
+      border: 1px solid #e6b48a29;
+      border-radius: 15px;
       pointer-events: none;
     }
-    .mystery-label { font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; }
-    .mystery-text {
-      font-size: 20px; line-height: 1.6; color: var(--text); font-style: italic;
-      overflow: hidden; max-height: 0; opacity: 0;
-      transition: max-height .5s ease, opacity .4s ease, margin .4s ease;
-      margin-top: 0; white-space: pre-line;
+    .mystery-orbit {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      right: clamp(24px, 6vw, 64px);
+      width: min(35%, 320px);
+      aspect-ratio: 1;
+      transform: translateY(-50%);
+      border: 1px solid #e6b48a57;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #e6b48a10, transparent 62%),
+        radial-gradient(circle, transparent 42%, #e6b48a33 42.35% 42.65%, transparent 43% 57%,
+          #e6b48a26 57.3% 57.6%, transparent 58%);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
     }
-    .mystery-text.open { max-height: 300px; opacity: 1; margin-top: 16px; }
+    .mystery-orbit::before, .mystery-orbit::after {
+      content: '';
+      grid-area: 1 / 1;
+      width: 35%;
+      aspect-ratio: 1;
+      border: 1px solid #e6b48a80;
+      transform: rotate(45deg);
+    }
+    .mystery-orbit::after {
+      width: 8%;
+      background: var(--copper);
+      box-shadow: 0 0 30px #e6b48a80;
+    }
+    .mystery-label {
+      max-width: 54%;
+      color: var(--ivory);
+      font: 700 clamp(2.5rem, 6.4vw, 4.75rem)/1.12 var(--display-font);
+      letter-spacing: .025em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .mystery-text, .author-reveal {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      transition: grid-template-rows .38s ease, opacity .26s ease, visibility 0s .38s;
+    }
+    .mystery-text:has(.mystery-copy.open), .author-reveal.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .mystery-text > div, .author-reveal > div { min-height: 0; overflow: hidden; }
+    .mystery-copy {
+      width: min(100%, 44ch);
+      margin-block: 24px 4px;
+      padding: 4px 0 4px 18px;
+      border-inline-start: 2px solid var(--copper);
+      color: #eee0e2;
+      font-size: clamp(1.0625rem, 2.3vw, 1.25rem);
+      line-height: 1.75;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .mystery-banner:has(.mystery-copy.open) .mystery-orbit { opacity: .3; }
+    .mystery-orbit { transition: opacity .3s ease; }
+    .mystery-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
     .mystery-toggle {
-      cursor: pointer; background: none; border: 1px solid var(--accent);
-      color: var(--accent); border-radius: 20px; padding: 10px 28px;
-      font-size: 14px; letter-spacing: 1px; transition: all .2s;
-      min-height: 44px; font-family: inherit;
+      cursor: pointer;
+      min-width: 112px;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 10px 22px;
+      border: 1px solid var(--copper);
+      border-radius: 9px;
+      background: var(--copper);
+      color: #231821;
+      font-family: inherit;
+      font-size: .9375rem;
+      font-weight: 700;
+      line-height: 1.25;
+      transition: background-color .2s, color .2s, transform .2s;
       -webkit-tap-highlight-color: transparent;
     }
-    .mystery-toggle:hover { background: var(--accent); color: #fff; }
-    .mystery-toggle:active { opacity: 0.7; transform: scale(.97); }
+    #authorToggle { background: #251d28; color: var(--ivory); border-color: var(--warm-line); }
+    .mystery-toggle:hover { background: #f4c9a3; transform: translateY(-2px); }
+    #authorToggle:hover { background: #3e2e39; }
+    .mystery-toggle:active { transform: translateY(1px); }
+    @keyframes mystery-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* ─── AUTHOR CARD ─────────────────────── */
-    .author-reveal {
-      overflow: hidden; max-height: 0; opacity: 0;
-      transition: max-height .4s ease, opacity .3s ease, margin .3s ease;
-      margin-top: 0;
-    }
-    .author-reveal.open { max-height: 200px; opacity: 1; margin-top: 20px; }
     .author-card {
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 14px;
+      margin-top: 18px;
+      max-width: 520px;
+      background: #211925; border: 1px solid #664d50;
       border-radius: 12px; padding: 14px 16px;
     }
     .author-avatar {
       width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--accent); flex-shrink: 0;
     }
-    .author-info { flex: 1; text-align: left; }
+    .author-info { flex: 1 1 100px; text-align: left; overflow-wrap: anywhere; }
     .author-name { font-weight: 700; font-size: 15px; }
     .author-bio { font-size: 12px; color: var(--text2); margin-top: 2px; }
     .btn-follow {
-      cursor: pointer; background: var(--accent); border: none;
-      color: #fff; border-radius: 20px; padding: 8px 18px;
-      font-size: 13px; font-weight: 600; font-family: inherit;
-      min-height: 36px; flex-shrink: 0; transition: opacity .2s;
+      cursor: pointer; background: var(--copper); border: 1px solid var(--copper);
+      color: var(--accent-ink); border-radius: 9px; padding: 8px 14px;
+      font-size: .875rem; font-weight: 700; font-family: inherit;
+      min-height: 44px; max-width: 100%;
       -webkit-tap-highlight-color: transparent;
     }
     .btn-follow:active { opacity: .7; }
@@ -232,11 +421,22 @@
     .upload-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-top: 12px; display: none; }
 
     /* ─── PROFILE ─────────────────────────── */
-    .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
-    .profile-avatar-wrap { position: relative; cursor: pointer; }
+    #pageProfile.active {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+    .profile-summary, #editProfileCard { grid-column: 1 / -1; }
+    .profile-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .profile-header { display: flex; min-width: 0; flex: 1 1 220px; align-items: center; gap: clamp(12px, 3vw, 22px); }
+    .profile-details { min-width: 0; }
+    .profile-avatar-wrap { flex: none; }
     .profile-avatar {
-      width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
-      border: 3px solid var(--accent);
+      display: block;
+      width: clamp(52px, 13vw, 80px); aspect-ratio: 1;
+      border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--copper);
     }
     .avatar-overlay {
       position: absolute; inset: 0; border-radius: 50%; background: rgba(0,0,0,.55);
@@ -244,17 +444,19 @@
       font-size: 20px; opacity: 0; transition: opacity .2s;
     }
     .profile-avatar-wrap:hover .avatar-overlay { opacity: 1; }
-    .profile-name { font-size: 22px; font-weight: 700; }
-    .profile-bio { font-size: 14px; color: var(--text2); margin-top: 4px; }
+    .profile-name { font-size: clamp(1.5rem, 4vw, 2.25rem); }
+    .profile-bio { color: var(--text2); margin-top: 6px; line-height: 1.55; }
+    #friendsList:empty { min-height: 48px; }
 
     /* ─── MYSTERY LIST ────────────────────── */
     .mystery-item {
-      display: flex; align-items: flex-start; gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px;
       padding: 12px 0; border-bottom: 1px solid var(--border);
     }
     .mystery-item:last-child { border-bottom: none; }
-    .mystery-item-text { flex: 1; font-size: 14px; line-height: 1.6; color: var(--text); }
-    .mystery-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .mystery-item-text { flex: 1 1 150px; min-width: 0; line-height: 1.65; }
+    .mystery-editor { resize: vertical; min-height: 80px; }
+    .mystery-actions { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
 
     /* ─── LOADER ──────────────────────────── */
     .spinner {
@@ -269,69 +471,139 @@
 
     /* ─── NOTIFICATION BELL ──────────────────── */
     .nav-bell-wrap { display: none; }
-    .nav-bell-wrap.show { display: inline-flex !important; }
+    .nav-bell-wrap.show { display: inline-flex !important; align-items: center; }
 
     /* ─── CHAT MESSAGES ──────────────────────── */
+    body:has(#pageChat.active) {
+      position: fixed;
+      inset: var(--viewport-top) 0 auto;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: var(--viewport-height);
+      min-height: 0;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    #pageChat.active {
+      display: grid;
+      width: 100%;
+      max-width: 800px;
+      min-height: 0;
+      padding-block: clamp(8px, 2vw, 24px) max(10px, var(--safe-bottom));
+    }
+    .chat-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    .chat-heading, .chat-composer {
+      display: grid;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(9px, 2vw, 16px);
+    }
+    .chat-heading { grid-template-columns: auto minmax(0, 1fr); border-bottom: 1px solid var(--border); }
+    #chatTitle { font-size: clamp(1.125rem, 3vw, 1.45rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #chatMessages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(10px, 3vw, 22px);
+      background: #17131d;
+    }
+    .chat-composer { grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--border); }
+    #chatInput { min-width: 0; min-height: 44px; padding-block: 8px; }
+    #chatSendBtn { white-space: nowrap; }
     .chat-bubble {
-      max-width: 72%; padding: 10px 14px; border-radius: 18px;
-      font-size: 14px; line-height: 1.5; word-break: break-word;
+      max-width: min(85%, 500px); padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px;
+      font-size: 1rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
     }
     .chat-bubble-mine {
-      background: var(--accent); color: #fff;
+      background: #49363d; color: var(--ivory); border-color: var(--warm-line);
       border-bottom-right-radius: 4px; align-self: flex-end;
     }
     .chat-bubble-other {
-      background: var(--surface2); color: var(--text);
+      background: var(--surface); color: var(--text);
       border-bottom-left-radius: 4px; align-self: flex-start;
     }
-    .chat-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
-    .chat-row { display: flex; flex-direction: column; }
+    .chat-meta { font-size: .75rem; color: var(--text2); margin-top: 4px; }
+    .chat-row { display: flex; flex: none; flex-direction: column; min-width: 0; }
     .chat-row-mine { align-items: flex-end; }
     .chat-row-other { align-items: flex-start; }
 
     /* ─── FRIENDS LIST ────────────────────────── */
     .friend-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
     }
     .friend-item:last-child { border-bottom: none; }
     .friend-avatar {
       width: 44px; height: 44px; border-radius: 50%;
       object-fit: cover; border: 2px solid var(--border); flex-shrink: 0;
     }
-    .friend-info { flex: 1; }
-    .friend-name { font-weight: 600; font-size: 14px; }
-    .friend-bio { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .friend-info { min-width: 0; }
+    .friend-name { font-weight: 700; font-size: .9375rem; }
+    .friend-bio { color: var(--text2); margin-top: 3px; line-height: 1.5; font-size: .875rem; }
 
     /* ─── NOTIF ITEM ──────────────────────────── */
     .notif-item {
-      padding: 10px 16px; font-size: 13px; border-bottom: 1px solid var(--border);
-      line-height: 1.5;
+      padding: 12px 16px; font-size: .9375rem; border-bottom: 1px solid var(--border);
+      line-height: 1.55; overflow-wrap: anywhere;
     }
     .notif-item:last-child { border-bottom: none; }
-    .notif-item.unread { background: rgba(233,69,96,.08); }
+    .notif-item.unread { background: #352731; box-shadow: inset 2px 0 var(--copper); }
+    .notif-time { display: block; color: var(--text2); font-size: .8125rem; margin-top: 2px; }
 
     .hidden { display: none !important; }
     .text-center { text-align: center; }
-    .text-sm { font-size: 13px; color: var(--text2); }
+    .text-sm { font-size: .875rem; color: var(--text2); }
     .mt-12 { margin-top: 12px; }
     .mb-0 { margin-bottom: 0; }
 
     /* ─── RESPONSIVE / iPhone ────────────── */
-    @media (max-width: 480px) {
-      .profile-header { flex-direction: column; text-align: center; }
-      .mystery-text { font-size: 17px; }
-      .card { padding: 18px; border-radius: 14px; }
-      .post-card { border-radius: 14px; }
-      .nav-logo { font-size: 18px; }
-      .profile-name { font-size: 20px; }
+    @media (max-width: 740px) {
+      #pageProfile.active { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     }
-    /* 支持圆角屏幕（iPhone X+）横屏 */
-    @media (max-width: 900px) and (orientation: landscape) {
-      .page {
-        padding-left: max(16px, env(safe-area-inset-left));
-        padding-right: max(16px, env(safe-area-inset-right));
+    @media (max-width: 620px) {
+      #pageHome { padding-top: clamp(28px, 6vw, 38px); }
+      .nav-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 4px;
+        padding-block: 10px 6px;
       }
+      .nav-links { width: 100%; gap: 3px; }
+      .nav-btn { padding-inline: clamp(6px, 2vw, 12px); }
+      #notifDropdown { top: calc(100% + 4px); }
+      :root[data-compact-viewport] body:has(#pageChat.active) .nav-logo { display: none; }
+      .mystery-banner {
+        min-height: 0;
+        padding-top: clamp(158px, 45vw, 208px);
+        background: radial-gradient(ellipse at 50% 22%, #46303c 0%, transparent 61%),
+          linear-gradient(140deg, #241d2a, #16121c 74%);
+      }
+      .mystery-orbit {
+        top: 23px;
+        right: 50%;
+        width: clamp(112px, 34vw, 158px);
+        transform: translateX(50%);
+      }
+      .mystery-label { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mystery-banner { animation: none; }
+      .nav-btn, .mystery-orbit, .mystery-text, .mystery-toggle, .author-reveal { transition: none; }
+      .mystery-toggle:hover, .mystery-toggle:active { transform: none; }
+    }
+    @media (max-width: 400px) {
+      .friend-item { grid-template-columns: auto minmax(0, 1fr); }
+      .friend-item > .btn { grid-column: 2; justify-self: start; }
     }
   </style>
 </head>
@@ -339,28 +611,32 @@
 
 <!-- ═══════════════════════════════════════════ NAV -->
 <nav>
-  <span class="nav-logo">✦ 神秘空间</span>
-  <div class="nav-links" id="navLinks">
-    <button class="nav-btn" id="navLangBtn" onclick="toggleLang()" style="font-size:12px;padding:6px 10px;opacity:0.7;">中文 / EN</button>
-    <button class="nav-btn" id="navHome" onclick="showPage('home')" data-i18n="nav_home">首页</button>
-    <button class="nav-btn hidden" id="navProfile" onclick="showPage('profile')" data-i18n="nav_profile">我的</button>
-    <div class="nav-bell-wrap hidden" id="navBellWrap" style="position:relative;display:inline-flex;align-items:center;">
-      <button class="nav-btn" id="navBell" onclick="toggleNotifDropdown()" style="padding:8px 12px;font-size:18px;line-height:1;">🔔</button>
-      <span id="notifBadge" class="hidden" style="position:absolute;top:2px;right:2px;background:var(--accent);color:#fff;border-radius:50%;font-size:11px;font-weight:700;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:0 3px;"></span>
-      <div id="notifDropdown" class="hidden" style="position:absolute;top:calc(100% + 8px);right:0;width:280px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:999;max-height:360px;overflow-y:auto;">
-        <div id="notifTitle" style="padding:12px 16px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border);" data-i18n="notif_title">通知</div>
-        <div id="notifList" style="padding:8px 0;"></div>
+  <div class="nav-inner">
+    <span class="nav-logo">✦ 神秘空间</span>
+    <div class="nav-links" id="navLinks">
+      <button class="nav-btn" id="navLangBtn" onclick="toggleLang()">中文 / EN</button>
+      <button class="nav-btn" id="navHome" onclick="showPage('home')" data-i18n="nav_home">首页</button>
+      <button class="nav-btn hidden" id="navProfile" onclick="showPage('profile')" data-i18n="nav_profile">我的</button>
+      <div class="nav-bell-wrap hidden" id="navBellWrap">
+        <span class="nav-bell-indicator">
+          <button class="nav-btn" id="navBell" aria-labelledby="notifTitle" aria-controls="notifDropdown" onclick="toggleNotifDropdown()">🔔</button>
+          <span id="notifBadge" class="hidden"></span>
+        </span>
+        <section id="notifDropdown" class="hidden" aria-labelledby="notifTitle">
+          <div id="notifTitle" data-i18n="notif_title">通知</div>
+          <div id="notifList" tabindex="0"></div>
+        </section>
       </div>
+      <button class="nav-btn hidden" id="navLogout" onclick="logout()" data-i18n="nav_logout">退出</button>
+      <button class="nav-btn" id="navLogin" onclick="showPage('auth')" data-i18n="nav_login">登录</button>
     </div>
-    <button class="nav-btn hidden" id="navLogout" onclick="logout()" data-i18n="nav_logout">退出</button>
-    <button class="nav-btn" id="navLogin" onclick="showPage('auth')" data-i18n="nav_login">登录</button>
   </div>
 </nav>
 
 <!-- ═══════════════════════════════════════════ AUTH PAGE -->
 <div class="page" id="pageAuth">
-  <div class="card" style="max-width:400px;margin:0 auto;">
-    <h2 id="authWelcome" style="text-align:center;margin-bottom:20px;" data-i18n="auth_welcome">欢迎回来</h2>
+  <div class="card auth-card">
+    <h2 id="authWelcome" class="section-title text-center" data-i18n="auth_welcome">欢迎回来</h2>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')" data-i18n="auth_login">登录</button>
       <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')" data-i18n="auth_register">注册</button>
@@ -404,18 +680,25 @@
 <div class="page active" id="pageHome">
   <!-- Mystery banner -->
   <div class="mystery-banner">
-    <div class="mystery-label" id="mysteryLabel" data-i18n="mystery_label">我知道你的秘密</div>
-    <div class="mystery-text" id="mysteryDisplay"></div>
-    <button class="mystery-toggle" id="mysteryToggle" onclick="toggleMystery()" data-i18n="mystery_open">打开</button>
-    <button class="mystery-toggle" id="authorToggle" onclick="toggleAuthor()" style="margin-top:10px;display:none;" data-i18n="mystery_see_author">查看是谁写的</button>
+    <div class="mystery-orbit" aria-hidden="true"></div>
+    <h1 class="mystery-label" id="mysteryLabel" data-i18n="mystery_label">我知道你的秘密</h1>
+    <div class="mystery-text">
+      <div><div class="mystery-copy" id="mysteryDisplay"></div></div>
+    </div>
+    <div class="mystery-actions-row">
+      <button class="mystery-toggle" id="mysteryToggle" onclick="toggleMystery()" data-i18n="mystery_open">打开</button>
+      <button class="mystery-toggle" id="authorToggle" onclick="toggleAuthor()" style="display:none;" data-i18n="mystery_see_author">查看是谁写的</button>
+    </div>
     <div class="author-reveal" id="authorReveal">
-      <div class="author-card" id="authorCard">
-        <img class="author-avatar" id="authorAvatar" src="" alt="头像">
-        <div class="author-info">
-          <div class="author-name" id="authorName"></div>
-          <div class="author-bio" id="authorBioText"></div>
+      <div>
+        <div class="author-card" id="authorCard">
+          <img class="author-avatar" id="authorAvatar" src="" alt="头像">
+          <div class="author-info">
+            <div class="author-name" id="authorName"></div>
+            <div class="author-bio" id="authorBioText"></div>
+          </div>
+          <button class="btn-follow" id="followBtn" onclick="toggleFollow()"></button>
         </div>
-        <button class="btn-follow" id="followBtn" onclick="toggleFollow()"></button>
       </div>
     </div>
   </div>
@@ -424,22 +707,22 @@
 
 <!-- ═══════════════════════════════════════════ PROFILE PAGE -->
 <div class="page" id="pageProfile">
-  <div class="card">
+  <div class="card profile-summary">
     <div class="profile-header">
       <div class="profile-avatar-wrap">
-        <img id="profileAvatar" class="profile-avatar" src="https://ui-avatars.com/api/?name=U&background=e94560&color=fff" alt="头像">
+        <img id="profileAvatar" class="profile-avatar" src="https://ui-avatars.com/api/?name=U&background=49363d&color=fff3e4" alt="头像">
       </div>
-      <div>
-        <div class="profile-name" id="profileName">—</div>
+      <div class="profile-details">
+        <h1 class="profile-name" id="profileName">—</h1>
         <div class="profile-bio" id="profileBio">还没有简介</div>
       </div>
     </div>
-    <button class="btn btn-secondary" id="editProfileBtn" onclick="showEditProfile()" data-i18n="profile_edit_btn">✏️ 编辑资料</button>
+    <button class="btn btn-secondary btn-sm" id="editProfileBtn" onclick="showEditProfile()" data-i18n="profile_edit_btn">✏️ 编辑资料</button>
   </div>
 
   <!-- Edit profile form -->
   <div class="card hidden" id="editProfileCard">
-    <h3 id="editProfileTitle" style="margin-bottom:16px;" data-i18n="profile_edit_title">编辑资料</h3>
+    <h2 class="section-title" id="editProfileTitle" data-i18n="profile_edit_title">编辑资料</h2>
     <div id="profileError" class="alert alert-error hidden"></div>
     <div class="form-group">
       <label data-i18n="profile_nickname">昵称</label>
@@ -449,7 +732,7 @@
       <label data-i18n="profile_bio_label">个人简介</label>
       <textarea id="editBio" data-i18n-ph="profile_bio_ph" placeholder="介绍一下自己..."></textarea>
     </div>
-    <div style="display:flex;gap:10px;">
+    <div class="form-actions">
       <button class="btn btn-primary" id="saveProfileBtn" onclick="saveProfile()" data-i18n="profile_save">保存</button>
       <button class="btn btn-secondary" id="cancelProfileBtn" onclick="hideEditProfile()" data-i18n="profile_cancel">取消</button>
     </div>
@@ -457,8 +740,8 @@
 
   <!-- Mystery copy manager -->
   <div class="card">
-    <h3 id="vaultTitle" style="margin-bottom:4px;" data-i18n="vault_title">🔮 我的神秘文案库</h3>
-    <p id="vaultDesc" class="text-sm" style="margin-bottom:16px;" data-i18n="vault_desc">这些文案会随机出现在首页 · 你越写越多，随机池越神秘</p>
+    <h2 class="section-title" id="vaultTitle" data-i18n="vault_title">🔮 我的神秘文案库</h2>
+    <p id="vaultDesc" class="section-description" data-i18n="vault_desc">这些文案会随机出现在首页 · 你越写越多，随机池越神秘</p>
 
     <div class="form-group">
       <textarea id="newMystery" data-i18n-ph="vault_placeholder" placeholder="写下你的神秘文案..." rows="2"></textarea>
@@ -472,27 +755,29 @@
 
   <!-- Friends list -->
   <div class="card" id="friendsCard">
-    <h3 id="friendsTitle" style="margin-bottom:16px;" data-i18n="friends_title">👥 我的好友</h3>
-    <div style="display:flex;gap:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);margin-bottom:16px;">
+    <h2 class="section-title" id="friendsTitle" data-i18n="friends_title">👥 我的好友</h2>
+    <div class="auth-tabs">
       <button class="auth-tab active" id="friendsTab0" onclick="switchFriendsTab(0)" data-i18n="friends_following_tab">我关注的</button>
       <button class="auth-tab" id="friendsTab1" onclick="switchFriendsTab(1)" data-i18n="friends_followers_tab">关注我的</button>
       <button class="auth-tab" id="friendsTab2" onclick="switchFriendsTab(2)" data-i18n="friends_mutual_tab">好友（互关）</button>
     </div>
-    <div id="friendsList" style="min-height:60px;"></div>
+    <div id="friendsList"></div>
   </div>
 
 </div>
 
 <!-- ═══════════════════════════════════════════ CHAT PAGE -->
 <div class="page" id="pageChat">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-    <button class="btn btn-secondary btn-sm" id="chatBackBtn" style="width:auto;" onclick="showPage('profile')" data-i18n="chat_back">← 返回</button>
-    <h3 id="chatTitle" style="flex:1;font-size:16px;"></h3>
-  </div>
-  <div id="chatMessages" style="min-height:300px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0;margin-bottom:16px;"></div>
-  <div style="display:flex;gap:10px;">
-    <input type="text" id="chatInput" data-i18n-ph="chat_placeholder" placeholder="说点什么..." style="flex:1;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;" onkeydown="if(event.key==='Enter')sendMessage()">
-    <button class="btn btn-primary btn-sm" id="chatSendBtn" style="width:auto;min-height:44px;padding:0 20px;" onclick="sendMessage()" data-i18n="chat_send">发送</button>
+  <div class="card chat-panel">
+    <div class="chat-heading">
+      <button class="btn btn-secondary btn-sm" id="chatBackBtn" onclick="showPage('profile')" data-i18n="chat_back">← 返回</button>
+      <h1 id="chatTitle"></h1>
+    </div>
+    <div id="chatMessages" role="log" aria-labelledby="chatTitle"></div>
+    <div class="chat-composer">
+      <input type="text" id="chatInput" data-i18n-ph="chat_placeholder" placeholder="说点什么..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="btn btn-primary btn-sm" id="chatSendBtn" onclick="sendMessage()" data-i18n="chat_send">发送</button>
+    </div>
   </div>
 </div>
 
@@ -756,7 +1041,7 @@ async function loadUserProfile(uid) {
   } else {
     const name = encodeURIComponent(data.name || 'U');
     document.getElementById('profileAvatar').src =
-      `https://ui-avatars.com/api/?name=${name}&background=e94560&color=fff`;
+      `https://ui-avatars.com/api/?name=${name}&background=49363d&color=fff3e4`;
   }
   document.getElementById('editName').value = data.name || '';
   document.getElementById('editBio').value = data.bio || '';
@@ -904,7 +1189,7 @@ window.toggleAuthor = async function() {
     const name = data.name || '神秘用户';
     const bio = data.bio || '此人神秘，无简介';
     const avatarUrl = data.avatarUrl ||
-      `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=e94560&color=fff`;
+      `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=49363d&color=fff3e4`;
 
     document.getElementById('authorName').textContent = name;
     document.getElementById('authorBioText').textContent = bio;
@@ -1018,7 +1303,7 @@ async function loadMyMysteries(uid) {
           <div class="mystery-item-text">${esc(data.text)}</div>
           <div class="mystery-actions">
             <button class="btn btn-secondary btn-sm" onclick="editMystery('${d.id}', this)">${t('vault_edit')}</button>
-            <button class="btn btn-secondary btn-sm" style="color:var(--accent)" onclick="deleteMystery('${d.id}')">${t('vault_delete')}</button>
+            <button class="btn btn-secondary btn-sm btn-danger" onclick="deleteMystery('${d.id}')">${t('vault_delete')}</button>
           </div>
         </div>`;
     }).join('');
@@ -1032,7 +1317,7 @@ window.editMystery = (id, btn) => {
   const item = document.getElementById(`mystery-${id}`);
   const textEl = item.querySelector('.mystery-item-text');
   const current = textEl.textContent;
-  textEl.innerHTML = `<textarea style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);font-family:inherit;font-size:14px;resize:vertical;">${current}</textarea>`;
+  textEl.innerHTML = `<textarea class="mystery-editor">${current}</textarea>`;
   btn.textContent = t('profile_save');
   btn.onclick = () => saveMystery(id, item);
 };
@@ -1115,7 +1400,7 @@ window.toggleNotifDropdown = async function() {
       const timeStr = data.createdAt?.toDate ? timeAgo(data.createdAt.toDate()) : '';
       return `<div class="notif-item${isUnread ? ' unread' : ''}">
         <strong>${esc(data.fromName || '神秘用户')}</strong> ${typeText}
-        <span style="color:var(--text2);font-size:11px;margin-left:6px;">${timeStr}</span>
+        <span class="notif-time">${timeStr}</span>
       </div>`;
     }).join('');
     // Suppress badge: mark current count as "seen"
@@ -1203,19 +1488,19 @@ function renderFriendsTab() {
     const p = profiles[uid] || {};
     const name = p.name || '神秘用户';
     const bio = p.bio || '暂无简介';
-    const avatar = p.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=e94560&color=fff`;
+    const avatar = p.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=49363d&color=fff3e4`;
     let actionBtn = '';
     if (showDM) {
-      actionBtn = `<button class="btn btn-primary btn-sm" style="width:auto;flex-shrink:0;" onclick="openChat('${uid}')">${t('friends_dm')}</button>`;
+      actionBtn = `<button class="btn btn-primary btn-sm" onclick="openChat('${uid}')">${t('friends_dm')}</button>`;
     } else if (showFollowBack) {
       if (followingSet.has(uid)) {
-        actionBtn = `<button class="btn btn-sm" style="width:auto;flex-shrink:0;background:#2a2a3a;color:#aaa;border:1px solid #444;border-radius:8px;padding:6px 12px;cursor:default;" disabled>${t('friends_mutual_done')}</button>`;
+        actionBtn = `<button class="btn btn-secondary btn-sm" disabled>${t('friends_mutual_done')}</button>`;
       } else {
-        actionBtn = `<button id="followback-${uid}" class="btn btn-primary btn-sm" style="width:auto;flex-shrink:0;" onclick="followBack('${uid}')">${t('friends_follow_back')}</button>`;
+        actionBtn = `<button id="followback-${uid}" class="btn btn-primary btn-sm" onclick="followBack('${uid}')">${t('friends_follow_back')}</button>`;
       }
     }
     return `<div class="friend-item">
-      <img class="friend-avatar" src="${esc(avatar)}" alt="头像" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=e94560&color=fff'">
+      <img class="friend-avatar" src="${esc(avatar)}" alt="头像" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=49363d&color=fff3e4'">
       <div class="friend-info">
         <div class="friend-name">${esc(name)}</div>
         <div class="friend-bio">${esc(bio)}</div>
@@ -1345,6 +1630,39 @@ function friendlyError(code) {
 // ──────────────────────────────────────────────
 document.getElementById('navLangBtn').textContent = currentLang === 'zh' ? '中文 / EN' : 'EN / 中文';
 applyLang();
+</script>
+<script>
+  // iPhone keyboards resize or pan the visual viewport independently of the layout viewport.
+  const visualArea = window.visualViewport;
+  const viewportRoot = document.documentElement;
+  const navigation = document.querySelector('nav');
+  const chatHistory = document.getElementById('chatMessages');
+  let viewportFrame = 0;
+  let lastViewportHeight;
+
+  function scheduleViewportUpdate() {
+    if (viewportFrame) return;
+    viewportFrame = requestAnimationFrame(() => {
+      viewportFrame = 0;
+      const height = visualArea?.height ?? window.innerHeight;
+      const top = Math.max(0, visualArea?.offsetTop ?? 0);
+      const keepLatestMessageVisible = height !== lastViewportHeight && chatHistory.clientHeight > 0 &&
+        chatHistory.scrollHeight - chatHistory.scrollTop - chatHistory.clientHeight <= 4;
+      lastViewportHeight = height;
+      viewportRoot.style.setProperty('--viewport-height', `${height}px`);
+      viewportRoot.style.setProperty('--viewport-top', `${top}px`);
+      viewportRoot.toggleAttribute('data-compact-viewport', height < 440);
+      viewportRoot.style.setProperty('--nav-bottom', `${navigation.getBoundingClientRect().bottom}px`);
+      if (keepLatestMessageVisible) chatHistory.scrollTop = chatHistory.scrollHeight;
+    });
+  }
+
+  window.addEventListener('resize', scheduleViewportUpdate);
+  window.addEventListener('pageshow', scheduleViewportUpdate);
+  visualArea?.addEventListener('resize', scheduleViewportUpdate);
+  visualArea?.addEventListener('scroll', scheduleViewportUpdate);
+  new ResizeObserver(scheduleViewportUpdate).observe(navigation);
+  scheduleViewportUpdate();
 </script>
 </body>
 </html>
